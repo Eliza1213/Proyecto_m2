@@ -1,0 +1,187 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4f8;
+    color: #333;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+header {
+    background: linear-gradient(135deg, #1a237e, #283593);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    font-size: 0.9rem;
+    opacity: 0.85;
+    margin-bottom: 4px;
+}
+
+.alumna {
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+.instrucciones {
+    background: #e8eaf6;
+    padding: 16px 30px;
+    border-left: 4px solid #3f51b5;
+}
+
+.instrucciones h2 {
+    font-size: 1rem;
+    color: #1a237e;
+    margin-bottom: 6px;
+}
+
+.instrucciones p {
+    font-size: 0.9rem;
+    color: #444;
+}
+
+.errores {
+    background: #ffebee;
+    border-left: 4px solid #e53935;
+    padding: 16px 30px;
+    margin: 0;
+}
+
+.errores h3 {
+    color: #c62828;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+}
+
+.errores ul {
+    padding-left: 20px;
+    font-size: 0.875rem;
+    color: #b71c1c;
+}
+
+.resultado {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    padding: 20px 30px;
+    text-align: center;
+}
+
+.resultado h2 {
+    color: #2e7d32;
+    margin-bottom: 8px;
+}
+
+.precio {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #1b5e20;
+}
+
+.resultado small {
+    font-size: 0.8rem;
+    color: #555;
+}
+
+form {
+    padding: 24px 30px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+}
+
+.campo label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1a237e;
+    margin-bottom: 5px;
+}
+
+.campo input,
+.campo select {
+    padding: 10px 12px;
+    border: 1.5px solid #c5cae9;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+}
+
+.campo input:focus,
+.campo select:focus {
+    outline: none;
+    border-color: #3f51b5;
+    box-shadow: 0 0 0 2px rgba(63,81,181,0.15);
+}
+
+.campo small {
+    font-size: 0.75rem;
+    color: #777;
+    margin-top: 3px;
+}
+
+.boton-container {
+    margin-top: 24px;
+    text-align: center;
+}
+
+button {
+    background: linear-gradient(135deg, #1a237e, #3f51b5);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(63,81,181,0.4);
+}
+
+footer {
+    background: #f5f5f5;
+    text-align: center;
+    padding: 14px;
+    font-size: 0.78rem;
+    color: #888;
+    border-top: 1px solid #e0e0e0;
+}
+
+@media (max-width: 600px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    header h1 {
+        font-size: 1.4rem;
+    }
+}

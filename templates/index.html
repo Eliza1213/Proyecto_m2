@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictor de Precio de Autos Usados</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Predictor de Precio de Autos Usados</h1>
+            <p class="subtitulo">Modelo: Random Forest Regressor — Dataset: Car Details (CarDekho, India)</p>
+            <p class="alumna">Elizabeth Flores Cervantes — 20230015 — Grupo 9'C'</p>
+        </header>
+
+        <section class="instrucciones">
+            <h2>Instrucciones</h2>
+            <p>Ingresa las características del vehículo con sus <strong>valores reales e interpretables</strong>.
+               El sistema aplicará internamente todas las transformaciones necesarias y generará la predicción del precio de venta estimado en rupias indias (INR).</p>
+        </section>
+
+        {% if errores %}
+        <div class="errores">
+            <h3>⚠️ Por favor corrige los siguientes errores:</h3>
+            <ul>
+                {% for e in errores %}
+                <li>{{ e }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if prediccion %}
+        <div class="resultado">
+            <h2>✅ Precio estimado de venta</h2>
+            <p class="precio">{{ prediccion }}</p>
+            <small>Resultado generado por Random Forest Regressor (R² = 0.88)</small>
+        </div>
+        {% endif %}
+
+        <form action="/predecir" method="POST">
+            <div class="grid">
+
+                <!-- Año -->
+                <div class="campo">
+                    <label for="year">Año del vehículo</label>
+                    <input type="number" id="year" name="year" min="1990" max="2024"
+                           placeholder="Ej: 2015"
+                           value="{{ form_data.year if form_data else '' }}" required>
+                    <small>Año de fabricación (1990–2024)</small>
+                </div>
+
+                <!-- Kilómetros -->
+                <div class="campo">
+                    <label for="km_driven">Kilómetros recorridos</label>
+                    <input type="number" id="km_driven" name="km_driven" min="0"
+                           placeholder="Ej: 45000"
+                           value="{{ form_data.km_driven if form_data else '' }}" required>
+                    <small>Total de km recorridos</small>
+                </div>
+
+                <!-- Combustible -->
+                <div class="campo">
+                    <label for="fuel">Tipo de combustible</label>
+                    <select id="fuel" name="fuel" required>
+                        <option value="">-- Selecciona --</option>
+                        {% for opt in ['Diesel','Petrol','CNG','LPG','Electric'] %}
+                        <option value="{{ opt }}" {{ 'selected' if form_data and form_data.fuel == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Fuente de energía del motor</small>
+                </div>
+
+                <!-- Tipo de vendedor -->
+                <div class="campo">
+                    <label for="seller_type">Tipo de vendedor</label>
+                    <select id="seller_type" name="seller_type" required>
+                        <option value="">-- Selecciona --</option>
+                        {% for opt in ['Individual','Dealer','Trustmark Dealer'] %}
+                        <option value="{{ opt }}" {{ 'selected' if form_data and form_data.seller_type == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Quién vende el vehículo</small>
+                </div>
+
+                <!-- Transmisión -->
+                <div class="campo">
+                    <label for="transmission">Transmisión</label>
+                    <select id="transmission" name="transmission" required>
+                        <option value="">-- Selecciona --</option>
+                        {% for opt in ['Manual','Automatic'] %}
+                        <option value="{{ opt }}" {{ 'selected' if form_data and form_data.transmission == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Tipo de caja de velocidades</small>
+                </div>
+
+                <!-- Propietario -->
+                <div class="campo">
+                    <label for="owner">Propietario</label>
+                    <select id="owner" name="owner" required>
+                        <option value="">-- Selecciona --</option>
+                        {% for opt in ['First Owner','Second Owner','Third Owner','Fourth & Above Owner','Test Drive Car'] %}
+                        <option value="{{ opt }}" {{ 'selected' if form_data and form_data.owner == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Número de dueños previos</small>
+                </div>
+
+                <!-- Rendimiento -->
+                <div class="campo">
+                    <label for="mileage">Rendimiento de combustible (km/l)</label>
+                    <input type="number" id="mileage" name="mileage" step="0.01" min="0"
+                           placeholder="Ej: 18.5"
+                           value="{{ form_data.mileage if form_data else '' }}" required>
+                    <small>Kilómetros por litro</small>
+                </div>
+
+                <!-- Cilindrada -->
+                <div class="campo">
+                    <label for="engine">Cilindrada del motor (CC)</label>
+                    <input type="number" id="engine" name="engine" step="1" min="1"
+                           placeholder="Ej: 1197"
+                           value="{{ form_data.engine if form_data else '' }}" required>
+                    <small>Centímetros cúbicos del motor</small>
+                </div>
+
+                <!-- Potencia -->
+                <div class="campo">
+                    <label for="max_power">Potencia máxima (bhp)</label>
+                    <input type="number" id="max_power" name="max_power" step="0.01" min="0"
+                           placeholder="Ej: 82.85"
+                           value="{{ form_data.max_power if form_data else '' }}" required>
+                    <small>Caballos de fuerza al freno</small>
+                </div>
+
+                <!-- Asientos -->
+                <div class="campo">
+                    <label for="seats">Número de asientos</label>
+                    <select id="seats" name="seats" required>
+                        <option value="">-- Selecciona --</option>
+                        {% for n in [2, 4, 5, 6, 7, 8, 9, 10, 14] %}
+                        <option value="{{ n }}" {{ 'selected' if form_data and form_data.seats|string == n|string else '' }}>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Capacidad de pasajeros</small>
+                </div>
+
+            </div>
+
+            <div class="boton-container">
+                <button type="submit">🔍 Predecir precio de venta</button>
+            </div>
+        </form>
+
+        <footer>
+            <p>Proyecto M2 · Extracción de Conocimiento en Bases de Datos · UTHH · 2025</p>
+        </footer>
+    </div>
+</body>
+</html>
