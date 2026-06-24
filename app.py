@@ -1,10 +1,19 @@
-from flask import Flask, render_template, request
+import sys
 import joblib
 import pandas as pd
 import numpy as np
-from selector import SelectorCaracteristicas  # ← importa desde selector.py
+from flask import Flask, render_template, request
+from selector import SelectorCaracteristicas  # ← Tu importación desde selector.py
+
+# 🌟 TRUCO OBLIGATORIO PARA RENDER / GUNICORN 🌟
+# Registramos la clase importada dentro del módulo '__main__' en memoria 
+# para que joblib no lance un AttributeError al desempaquetar el pkl.
+import __main__
+__main__.SelectorCaracteristicas = SelectorCaracteristicas
 
 app = Flask(__name__)
+
+# Cargar el pipeline guardado (Ahora cargará sin errores)
 pipeline = joblib.load('pipeline_final.pkl')
 
 @app.route('/', methods=['GET'])
@@ -41,6 +50,7 @@ def predecir():
         if not seats:        errores.append("El número de asientos es obligatorio.")
 
         if not errores:
+            # Convertir a tipos de datos correctos
             year      = int(year)
             km_driven = int(km_driven)
             mileage   = float(mileage)
@@ -61,6 +71,7 @@ def predecir():
                 errores.append("La potencia máxima debe ser mayor a 0.")
 
         if not errores:
+            # Estructurar el DataFrame para el pipeline
             datos = pd.DataFrame([{
                 'year':         year,
                 'km_driven':    km_driven,
@@ -74,8 +85,9 @@ def predecir():
                 'seats':        seats
             }])
 
-            resultado  = pipeline.predict(datos)[0]
-            prediccion = f"{resultado:,.0f} INR  (~${resultado/83:,.0f} USD)"
+            # Generar predicción limpia (Solo en INR)
+            resultado = pipeline.predict(datos)[0]
+            prediccion = f"{resultado:,.0f} INR"
 
     except ValueError:
         errores.append("Verifica que los campos numéricos tengan valores válidos.")
@@ -88,4 +100,6 @@ def predecir():
                            form_data=request.form)
 
 if __name__ == '__main__':
+    # Para pruebas locales puedes usar el puerto 8080. 
+    # (Render ignorará esto y asignará su propio puerto automáticamente).
     app.run(debug=False, port=8080)
